@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile - Donor{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0"><i class="bi bi-person-circle"></i> My Profile</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="fw-bold">Full Name</label>
+                        <p class="form-control-plaintext">{{ donor.full_name }}</p>
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <label class="fw-bold">Blood Group</label>
+                        <p class="form-control-plaintext">
+                            <span class="badge bg-danger fs-5">{{ donor.blood_group }}</span>
+                        </p>
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <label class="fw-bold">Age</label>
+                        <p class="form-control-plaintext">{{ donor.age }} years</p>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="fw-bold">Gender</label>
+                        <p class="form-control-plaintext">{{ donor.gender }}</p>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="fw-bold">Phone Number</label>
+                        <p class="form-control-plaintext">{{ donor.phone }}</p>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="fw-bold">Email</label>
+                        <p class="form-control-plaintext">{{ current_user.email }}</p>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="fw-bold">Eligibility Status</label>
+                        <p class="form-control-plaintext">
+                            {% if donor.is_eligible %}
+                                <span class="badge bg-success fs-6">Eligible to Donate</span>
+                            {% else %}
+                                <span class="badge bg-secondary fs-6">Not Eligible</span>
+                            {% endif %}
+                        </p>
+                    </div>
+
+                    <div class="col-md-12 mb-3">
+                        <label class="fw-bold">Address</label>
+                        <p class="form-control-plaintext">{{ donor.address }}</p>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="fw-bold">Last Donation Date</label>
+                        <p class="form-control-plaintext">
+                            {% if donor.last_donation_date %}
+                                {{ donor.last_donation_date.strftime('%Y-%m-%d') }}
+                            {% else %}
+                                <span class="text-muted">Never donated</span>
+                            {% endif %}
+                        </p>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="fw-bold">Registered Since</label>
+                        <p class="form-control-plaintext">{{ donor.created_at.strftime('%Y-%m-%d') }}</p>
+                    </div>
+
+                    {% if donor.medical_conditions %}
+                        <div class="col-md-12 mb-3">
+                            <label class="fw-bold">Medical Conditions</label>
+                            <p class="form-control-plaintext">{{ donor.medical_conditions }}</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle-fill"></i> 
+                    <strong>Note:</strong> If you need to update your information, please contact the blood bank administration.
+                </div>
+
+                <a href="{{ url_for('donor_dashboard') }}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

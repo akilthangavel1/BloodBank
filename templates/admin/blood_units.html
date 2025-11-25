@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Blood Inventory - Admin{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12 mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2><i class="bi bi-droplet-fill"></i> Blood Inventory</h2>
+                <p class="text-muted">Manage all blood units in the system</p>
+            </div>
+            <a href="{{ url_for('add_blood_unit') }}" class="btn btn-danger">
+                <i class="bi bi-plus-circle-fill"></i> Add Blood Unit
+            </a>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card shadow">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">All Blood Units ({{ units|length }})</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>Bag ID</th>
+                                <th>Blood Group</th>
+                                <th>Donor</th>
+                                <th>Volume (ml)</th>
+                                <th>Collection Date</th>
+                                <th>Expiry Date</th>
+                                <th>Status</th>
+                                <th>Issued At</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for unit in units %}
+                                <tr>
+                                    <td><code>{{ unit.bag_id }}</code></td>
+                                    <td>
+                                        <span class="badge bg-danger">{{ unit.blood_group }}</span>
+                                    </td>
+                                    <td>{{ unit.donor.full_name }}</td>
+                                    <td>{{ unit.volume_ml }}</td>
+                                    <td>{{ unit.collection_date.strftime('%Y-%m-%d') }}</td>
+                                    <td>
+                                        {{ unit.expiry_date.strftime('%Y-%m-%d') }}
+                                        {% if unit.expiry_date < today %}
+                                            <span class="badge bg-danger">Expired</span>
+                                        {% elif unit.expiry_date <= (today + timedelta(days=7)) %}
+                                            <span class="badge bg-warning">Expiring Soon</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if unit.status == 'available' %}
+                                            <span class="badge bg-success">Available</span>
+                                        {% elif unit.status == 'issued' %}
+                                            <span class="badge bg-info">Issued</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ unit.status }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if unit.issued_at %}
+                                            {{ unit.issued_at.strftime('%Y-%m-%d %H:%M') }}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

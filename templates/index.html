@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Blood Bank Management System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Hero Section -->
+    <div class="col-12 mb-5">
+        <div class="card border-0 bg-danger text-white">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-heart-pulse-fill" style="font-size: 5rem;"></i>
+                <h1 class="display-4 fw-bold mt-3">Blood Bank Management System</h1>
+                <p class="lead">Secure • Professional • Life-Saving</p>
+                <p class="fs-5">A centralized platform connecting donors, hospitals, and blood banks with advanced security and authentication</p>
+                <div class="mt-4">
+                    <a href="{{ url_for('register') }}" class="btn btn-light btn-lg me-2">
+                        <i class="bi bi-person-plus-fill"></i> Register Now
+                    </a>
+                    <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg">
+                        <i class="bi bi-box-arrow-in-right"></i> Login
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features -->
+    <div class="col-12 mb-4">
+        <h2 class="text-center mb-4">System Features</h2>
+    </div>
+
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body text-center">
+                <i class="bi bi-shield-lock-fill text-danger" style="font-size: 3rem;"></i>
+                <h5 class="card-title mt-3">Security & Authentication</h5>
+                <p class="card-text">Role-based access control with encrypted passwords and secure session management</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body text-center">
+                <i class="bi bi-people-fill text-danger" style="font-size: 3rem;"></i>
+                <h5 class="card-title mt-3">Donor Management</h5>
+                <p class="card-text">In-person registration at blood bank, profile management, donation history, and campaign participation</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body text-center">
+                <i class="bi bi-droplet-fill text-danger" style="font-size: 3rem;"></i>
+                <h5 class="card-title mt-3">Blood Inventory</h5>
+                <p class="card-text">Track blood units, expiry dates, bag IDs, and real-time availability status</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body text-center">
+                <i class="bi bi-hospital-fill text-danger" style="font-size: 3rem;"></i>
+                <h5 class="card-title mt-3">Blood Requests</h5>
+                <p class="card-text">Hospitals submit requests online with instant notifications and 20-minute response time</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body text-center">
+                <i class="bi bi-calendar-event-fill text-danger" style="font-size: 3rem;"></i>
+                <h5 class="card-title mt-3">Donation Campaigns</h5>
+                <p class="card-text">Organize blood drives, donor registration, and campaign management system</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body text-center">
+                <i class="bi bi-graph-up-arrow text-danger" style="font-size: 3rem;"></i>
+                <h5 class="card-title mt-3">Demand Prediction</h5>
+                <p class="card-text">AI-powered prediction of future blood demand based on historical data analysis</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- How It Works -->
+    <div class="col-12 mt-5">
+        <h2 class="text-center mb-4">How It Works</h2>
+    </div>
+
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <div class="d-flex align-items-start">
+                            <div class="bg-danger text-white rounded-circle p-3 me-3">
+                                <strong>1</strong>
+                            </div>
+                            <div>
+                                <h6>Secure Registration</h6>
+                                <p class="small">Donors visit blood bank for in-person registration; Hospitals register online</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="d-flex align-items-start">
+                            <div class="bg-danger text-white rounded-circle p-3 me-3">
+                                <strong>2</strong>
+                            </div>
+                            <div>
+                                <h6>Blood Collection</h6>
+                                <p class="small">Donors visit blood bank or campaigns to donate</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="d-flex align-items-start">
+                            <div class="bg-danger text-white rounded-circle p-3 me-3">
+                                <strong>3</strong>
+                            </div>
+                            <div>
+                                <h6>Inventory Management</h6>
+                                <p class="small">Admin securely logs blood units into the system</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="d-flex align-items-start">
+                            <div class="bg-danger text-white rounded-circle p-3 me-3">
+                                <strong>4</strong>
+                            </div>
+                            <div>
+                                <h6>Blood Request</h6>
+                                <p class="small">Hospitals submit authenticated blood requests</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="d-flex align-items-start">
+                            <div class="bg-danger text-white rounded-circle p-3 me-3">
+                                <strong>5</strong>
+                            </div>
+                            <div>
+                                <h6>Admin Response</h6>
+                                <p class="small">Admin approves/rejects within 20 minutes</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="d-flex align-items-start">
+                            <div class="bg-danger text-white rounded-circle p-3 me-3">
+                                <strong>6</strong>
+                            </div>
+                            <div>
+                                <h6>Blood Issued</h6>
+                                <p class="small">Patient collects approved blood units</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Call to Action -->
+    <div class="col-12 mt-5 text-center">
+        <div class="card bg-light">
+            <div class="card-body py-5">
+                <h3>Ready to Save Lives?</h3>
+                <div class="row mt-4">
+                    <div class="col-md-6 mb-3">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <i class="bi bi-droplet-fill text-danger" style="font-size: 3rem;"></i>
+                                <h5 class="mt-3">Want to Donate Blood?</h5>
+                                <p>Visit our blood bank in person for registration and physical examination</p>
+                                <p class="text-muted small">Our staff will create your secure donor account</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <i class="bi bi-hospital-fill text-danger" style="font-size: 3rem;"></i>
+                                <h5 class="mt-3">Hospital Registration</h5>
+                                <p>Register online to request blood for your patients</p>
+                                <a href="{{ url_for('register') }}" class="btn btn-danger btn-lg mt-2">
+                                    <i class="bi bi-person-plus-fill"></i> Register Now
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

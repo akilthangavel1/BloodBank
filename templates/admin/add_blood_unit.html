@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Add Blood Unit - Admin{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0"><i class="bi bi-plus-circle-fill"></i> Add New Blood Unit</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('add_blood_unit') }}">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="bag_id" class="form-label">Bag ID *</label>
+                            <input type="text" class="form-control" id="bag_id" name="bag_id" required placeholder="e.g., BAG20250001">
+                            <small class="text-muted">Unique identifier for the blood bag</small>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="donor_id" class="form-label">Select Donor *</label>
+                            <select class="form-select" id="donor_id" name="donor_id" required>
+                                <option value="">Choose donor...</option>
+                                {% for donor in donors %}
+                                    <option value="{{ donor.id }}">
+                                        {{ donor.full_name }} ({{ donor.blood_group }})
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="blood_group" class="form-label">Blood Group *</label>
+                            <select class="form-select" id="blood_group" name="blood_group" required>
+                                <option value="">Select</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="volume_ml" class="form-label">Volume (ml) *</label>
+                            <input type="number" class="form-control" id="volume_ml" name="volume_ml" value="450" required>
+                            <small class="text-muted">Standard: 450ml</small>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="collection_date" class="form-label">Collection Date *</label>
+                            <input type="date" class="form-control" id="collection_date" name="collection_date" required>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="expiry_date" class="form-label">Expiry Date *</label>
+                            <input type="date" class="form-control" id="expiry_date" name="expiry_date" required>
+                            <small class="text-muted">Blood typically expires in 35-42 days</small>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle-fill"></i> 
+                        <strong>Note:</strong> Blood unit will be marked as "Available" and added to inventory.
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-save-fill"></i> Add Blood Unit
+                        </button>
+                        <a href="{{ url_for('admin_blood_units') }}" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Auto-calculate expiry date (35 days from collection)
+document.getElementById('collection_date').addEventListener('change', function() {
+    const collectionDate = new Date(this.value);
+    const expiryDate = new Date(collectionDate);
+    expiryDate.setDate(expiryDate.getDate() + 35);
+    
+    const year = expiryDate.getFullYear();
+    const month = String(expiryDate.getMonth() + 1).padStart(2, '0');
+    const day = String(expiryDate.getDate()).padStart(2, '0');
+    
+    document.getElementById('expiry_date').value = `${year}-${month}-${day}`;
+});
+</script>
+{% endblock %}
+

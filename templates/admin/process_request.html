@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Process Request - Admin{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card shadow">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0"><i class="bi bi-check-circle"></i> Process Blood Request</h4>
+            </div>
+            <div class="card-body">
+                <!-- Request Details -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h5>Request Information</h5>
+                        <table class="table table-sm">
+                            <tr>
+                                <th>Request ID:</th>
+                                <td><code>{{ blood_request.request_id }}</code></td>
+                            </tr>
+                            <tr>
+                                <th>Patient Name:</th>
+                                <td>{{ blood_request.patient_name }}</td>
+                            </tr>
+                            <tr>
+                                <th>Age:</th>
+                                <td>{{ blood_request.patient_age }} years</td>
+                            </tr>
+                            <tr>
+                                <th>Phone:</th>
+                                <td>{{ blood_request.patient_phone }}</td>
+                            </tr>
+                            <tr>
+                                <th>Hospital:</th>
+                                <td>{{ blood_request.hospital.hospital_name }}</td>
+                            </tr>
+                            <tr>
+                                <th>Blood Group:</th>
+                                <td><span class="badge bg-danger">{{ blood_request.blood_group }}</span></td>
+                            </tr>
+                            <tr>
+                                <th>Units Needed:</th>
+                                <td><strong>{{ blood_request.units_needed }}</strong></td>
+                            </tr>
+                            <tr>
+                                <th>Priority:</th>
+                                <td>
+                                    <span class="badge bg-{{ 'danger' if blood_request.priority == 'emergency' else 'info' }}">
+                                        {{ blood_request.priority }}
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Requested At:</th>
+                                <td>{{ blood_request.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <div class="col-md-6">
+                        <h5>Stock Availability</h5>
+                        <div class="alert alert-{{ 'success' if available_stock >= blood_request.units_needed else 'danger' }} mb-3">
+                            <h4 class="mb-0">
+                                <i class="bi bi-droplet-fill"></i> 
+                                {{ available_stock }} units available
+                            </h4>
+                            <p class="mb-0">
+                                {{ blood_request.units_needed }} units requested
+                            </p>
+                        </div>
+
+                        {% if available_stock >= blood_request.units_needed %}
+                            <div class="alert alert-success">
+                                <i class="bi bi-check-circle-fill"></i> 
+                                <strong>Sufficient Stock</strong> - You can approve this request
+                            </div>
+                        {% else %}
+                            <div class="alert alert-danger">
+                                <i class="bi bi-exclamation-triangle-fill"></i> 
+                                <strong>Insufficient Stock</strong> - Consider rejecting or partial approval
+                            </div>
+                        {% endif %}
+
+                        {% if blood_request.remarks %}
+                            <h6>Remarks:</h6>
+                            <p class="text-muted">{{ blood_request.remarks }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Action Form -->
+                <hr>
+                <h5 class="mb-3">Admin Action</h5>
+                <form method="POST" action="{{ url_for('process_request', request_id=blood_request.id) }}">
+                    <div class="row">
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label">Decision *</label>
+                            <div class="btn-group w-100" role="group">
+                                <input type="radio" class="btn-check" name="action" id="approve" value="approve" required>
+                                <label class="btn btn-outline-success" for="approve">
+                                    <i class="bi bi-check-circle-fill"></i> Approve Request
+                                </label>
+
+                                <input type="radio" class="btn-check" name="action" id="reject" value="reject" required>
+                                <label class="btn btn-outline-danger" for="reject">
+                                    <i class="bi bi-x-circle-fill"></i> Reject Request
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12 mb-3">
+                            <label for="admin_response" class="form-label">Admin Response/Notes *</label>
+                            <textarea class="form-control" id="admin_response" name="admin_response" 
+                                      rows="3" required placeholder="Provide reason or notes..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle-fill"></i> 
+                        <strong>Note:</strong> 
+                        If approved, blood units will be automatically allocated and marked as "issued". 
+                        The hospital will be notified of your decision.
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger btn-lg">
+                            <i class="bi bi-save-fill"></i> Submit Decision
+                        </button>
+                        <a href="{{ url_for('admin_requests') }}" class="btn btn-secondary btn-lg">
+                            <i class="bi bi-arrow-left"></i> Back to Requests
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

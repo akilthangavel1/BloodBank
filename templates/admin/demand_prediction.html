@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+
+{% block title %}Demand Prediction - Admin{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12 mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2><i class="bi bi-graph-up-arrow"></i> Demand Prediction Report</h2>
+                <p class="text-muted">AI-powered blood demand forecasting based on last 3 months data</p>
+            </div>
+            <a href="{{ url_for('admin_reports') }}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Back to Reports
+            </a>
+        </div>
+    </div>
+
+    <!-- Info Alert -->
+    <div class="col-12 mb-4">
+        <div class="alert alert-info">
+            <h5><i class="bi bi-info-circle-fill"></i> Prediction Logic</h5>
+            <ul class="mb-0">
+                <li><strong>Very High:</strong> 3+ shortage incidents (out of stock rejections)</li>
+                <li><strong>High:</strong> More than 30 requests in last 3 months</li>
+                <li><strong>Medium:</strong> 15-30 requests in last 3 months</li>
+                <li><strong>Low:</strong> Less than 15 requests in last 3 months</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Prediction Table -->
+    <div class="col-12 mb-4">
+        <div class="card shadow">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">Blood Group Demand Prediction</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>Blood Group</th>
+                                <th>Total Requests</th>
+                                <th>Units Requested</th>
+                                <th>Shortage Incidents</th>
+                                <th>Predicted Demand</th>
+                                <th>Action Required</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for data in prediction_data %}
+                                <tr>
+                                    <td>
+                                        <span class="badge bg-danger fs-6">{{ data.blood_group }}</span>
+                                    </td>
+                                    <td><strong>{{ data.requests }}</strong></td>
+                                    <td><strong>{{ data.units_requested }}</strong></td>
+                                    <td>
+                                        {% if data.shortages > 0 %}
+                                            <span class="badge bg-danger">{{ data.shortages }}</span>
+                                        {% else %}
+                                            <span class="badge bg-success">{{ data.shortages }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if data.prediction == 'Very High' %}
+                                            <span class="badge bg-danger fs-6">{{ data.prediction }}</span>
+                                        {% elif data.prediction == 'High' %}
+                                            <span class="badge bg-warning fs-6">{{ data.prediction }}</span>
+                                        {% elif data.prediction == 'Medium' %}
+                                            <span class="badge bg-info fs-6">{{ data.prediction }}</span>
+                                        {% else %}
+                                            <span class="badge bg-success fs-6">{{ data.prediction }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if data.prediction == 'Very High' %}
+                                            <span class="text-danger">
+                                                <i class="bi bi-exclamation-triangle-fill"></i> 
+                                                <strong>Urgent: Organize campaigns</strong>
+                                            </span>
+                                        {% elif data.prediction == 'High' %}
+                                            <span class="text-warning">
+                                                <i class="bi bi-exclamation-circle-fill"></i> 
+                                                Increase stock
+                                            </span>
+                                        {% elif data.prediction == 'Medium' %}
+                                            <span class="text-info">Maintain current stock</span>
+                                        {% else %}
+                                            <span class="text-success">
+                                                <i class="bi bi-check-circle-fill"></i> Stock sufficient
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="col-md-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Request Volume by Blood Group</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="requestChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header bg-warning text-white">
+                <h5 class="mb-0">Predicted Demand Levels</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="predictionChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recommendations -->
+    <div class="col-12">
+        <div class="card shadow border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="bi bi-lightbulb-fill"></i> Recommendations</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for data in prediction_data %}
+                        {% if data.prediction in ['Very High', 'High'] %}
+                            <div class="col-md-6 mb-3">
+                                <div class="alert alert-{{ 'danger' if data.prediction == 'Very High' else 'warning' }} mb-0">
+                                    <h6>
+                                        <span class="badge bg-danger">{{ data.blood_group }}</span>
+                                        {{ data.prediction }} Demand
+                                    </h6>
+                                    <p class="mb-2 small">
+                                        <strong>Requests:</strong> {{ data.requests }} | 
+                                        <strong>Units:</strong> {{ data.units_requested }} | 
+                                        <strong>Shortages:</strong> {{ data.shortages }}
+                                    </p>
+                                    <p class="mb-0 small">
+                                        <i class="bi bi-arrow-right-circle-fill"></i> 
+                                        {% if data.prediction == 'Very High' %}
+                                            Organize emergency donation campaigns targeting {{ data.blood_group }} donors
+                                        {% else %}
+                                            Plan donation drives and contact eligible {{ data.blood_group }} donors
+                                        {% endif %}
+                                    </p>
+                                </div>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                
+                {% if not prediction_data|selectattr('prediction', 'in', ['Very High', 'High'])|list %}
+                    <p class="text-center text-success mb-0">
+                        <i class="bi bi-check-circle-fill"></i> 
+                        <strong>All blood groups are currently in good standing. No urgent action required.</strong>
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const predictionData = {{ prediction_data | tojson }};
+
+// Request Volume Chart
+const ctx1 = document.getElementById('requestChart').getContext('2d');
+new Chart(ctx1, {
+    type: 'bar',
+    data: {
+        labels: predictionData.map(d => d.blood_group),
+        datasets: [{
+            label: 'Total Requests',
+            data: predictionData.map(d => d.requests),
+            backgroundColor: 'rgba(220, 53, 69, 0.7)'
+        }, {
+            label: 'Shortage Incidents',
+            data: predictionData.map(d => d.shortages),
+            backgroundColor: 'rgba(255, 193, 7, 0.7)'
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: { beginAtZero: true, ticks: { stepSize: 5 } }
+        }
+    }
+});
+
+// Prediction Level Chart
+const predictionCounts = {
+    'Very High': predictionData.filter(d => d.prediction === 'Very High').length,
+    'High': predictionData.filter(d => d.prediction === 'High').length,
+    'Medium': predictionData.filter(d => d.prediction === 'Medium').length,
+    'Low': predictionData.filter(d => d.prediction === 'Low').length
+};
+
+const ctx2 = document.getElementById('predictionChart').getContext('2d');
+new Chart(ctx2, {
+    type: 'doughnut',
+    data: {
+        labels: ['Very High', 'High', 'Medium', 'Low'],
+        datasets: [{
+            data: [predictionCounts['Very High'], predictionCounts['High'], 
+                   predictionCounts['Medium'], predictionCounts['Low']],
+            backgroundColor: ['#DC3545', '#FFC107', '#0DCAF0', '#198754']
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { position: 'bottom' }
+        }
+    }
+});
+</script>
+{% endblock %}
+

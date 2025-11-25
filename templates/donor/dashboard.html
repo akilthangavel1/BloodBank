@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+
+{% block title %}Donor Dashboard - Blood Bank{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12 mb-4">
+        <h2><i class="bi bi-heart-pulse-fill"></i> Donor Dashboard</h2>
+        <p class="text-muted">Welcome, {{ donor.full_name }}!</p>
+    </div>
+
+    <!-- Profile Summary Card -->
+    <div class="col-md-4 mb-4">
+        <div class="card shadow h-100">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="bi bi-person-circle"></i> My Profile</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tr>
+                        <th>Name:</th>
+                        <td>{{ donor.full_name }}</td>
+                    </tr>
+                    <tr>
+                        <th>Blood Group:</th>
+                        <td><span class="badge bg-danger fs-6">{{ donor.blood_group }}</span></td>
+                    </tr>
+                    <tr>
+                        <th>Age:</th>
+                        <td>{{ donor.age }} years</td>
+                    </tr>
+                    <tr>
+                        <th>Gender:</th>
+                        <td>{{ donor.gender }}</td>
+                    </tr>
+                    <tr>
+                        <th>Phone:</th>
+                        <td>{{ donor.phone }}</td>
+                    </tr>
+                    <tr>
+                        <th>Status:</th>
+                        <td>
+                            {% if donor.is_eligible %}
+                                <span class="badge bg-success">Eligible</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Not Eligible</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Last Donation:</th>
+                        <td>
+                            {% if donor.last_donation_date %}
+                                {{ donor.last_donation_date.strftime('%Y-%m-%d') }}
+                            {% else %}
+                                <span class="text-muted">Never donated</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                </table>
+                <a href="{{ url_for('donor_profile') }}" class="btn btn-danger btn-sm w-100">
+                    <i class="bi bi-eye-fill"></i> View Full Profile
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="col-md-8 mb-4">
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <div class="card bg-success text-white shadow">
+                    <div class="card-body text-center">
+                        <i class="bi bi-droplet-fill" style="font-size: 3rem; opacity: 0.5;"></i>
+                        <h6 class="card-title mt-2">Total Donations</h6>
+                        <h2 class="mb-0">{{ donations|length }}</h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-4">
+                <div class="card bg-primary text-white shadow">
+                    <div class="card-body text-center">
+                        <i class="bi bi-calendar-event-fill" style="font-size: 3rem; opacity: 0.5;"></i>
+                        <h6 class="card-title mt-2">Campaign Registrations</h6>
+                        <h2 class="mb-0">{{ my_appointments|length }}</h2>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="col-12">
+                <div class="card shadow">
+                    <div class="card-header bg-dark text-white">
+                        <h6 class="mb-0"><i class="bi bi-lightning-fill"></i> Quick Actions</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <a href="{{ url_for('donor_campaigns') }}" class="btn btn-danger">
+                                <i class="bi bi-calendar-check"></i> View Upcoming Campaigns
+                            </a>
+                            <a href="{{ url_for('donor_profile') }}" class="btn btn-outline-primary">
+                                <i class="bi bi-person"></i> View My Profile
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Donation History -->
+    <div class="col-md-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-clock-history"></i> My Donation History</h5>
+            </div>
+            <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                {% if donations %}
+                    <div class="list-group list-group-flush">
+                        {% for donation in donations %}
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h6 class="mb-1">
+                                            <span class="badge bg-danger">{{ donation.blood_group }}</span>
+                                            Bag ID: <code>{{ donation.bag_id }}</code>
+                                        </h6>
+                                        <p class="mb-1 small">
+                                            Volume: {{ donation.volume_ml }}ml | 
+                                            Collected: {{ donation.collection_date.strftime('%Y-%m-%d') }}
+                                        </p>
+                                        <p class="mb-0 small text-muted">
+                                            Expiry: {{ donation.expiry_date.strftime('%Y-%m-%d') }}
+                                        </p>
+                                    </div>
+                                    <span class="badge bg-{{ 'success' if donation.status == 'available' else ('info' if donation.status == 'issued' else 'secondary') }}">
+                                        {{ donation.status }}
+                                    </span>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-center text-muted">
+                        <i class="bi bi-info-circle"></i> You haven't donated yet. Visit the blood bank to make your first donation!
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Upcoming Campaigns -->
+    <div class="col-md-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-calendar-event"></i> Upcoming Campaigns</h5>
+            </div>
+            <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                {% if upcoming_camps %}
+                    <div class="list-group list-group-flush">
+                        {% for camp in upcoming_camps %}
+                            <div class="list-group-item">
+                                <h6 class="mb-1">{{ camp.camp_name }}</h6>
+                                <p class="mb-1 small">
+                                    <i class="bi bi-geo-alt-fill"></i> {{ camp.location }}
+                                </p>
+                                <p class="mb-2 small">
+                                    <i class="bi bi-calendar"></i> {{ camp.camp_date.strftime('%Y-%m-%d') }} | 
+                                    <i class="bi bi-clock"></i> {{ camp.start_time.strftime('%H:%M') }} - {{ camp.end_time.strftime('%H:%M') }}
+                                </p>
+                                <a href="{{ url_for('donor_campaigns') }}" class="btn btn-sm btn-danger">
+                                    <i class="bi bi-arrow-right-circle"></i> View Details
+                                </a>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-center text-muted">No upcoming campaigns at the moment.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- My Campaign Registrations -->
+    {% if my_appointments %}
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="bi bi-check-circle"></i> My Campaign Registrations</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Campaign</th>
+                                    <th>Location</th>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Status</th>
+                                    <th>Registered At</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for appointment in my_appointments %}
+                                    <tr>
+                                        <td><strong>{{ appointment.camp.camp_name }}</strong></td>
+                                        <td>{{ appointment.camp.location }}</td>
+                                        <td>{{ appointment.camp.camp_date.strftime('%Y-%m-%d') }}</td>
+                                        <td>
+                                            {{ appointment.camp.start_time.strftime('%H:%M') }} - 
+                                            {{ appointment.camp.end_time.strftime('%H:%M') }}
+                                        </td>
+                                        <td>
+                                            {% if appointment.status == 'registered' %}
+                                                <span class="badge bg-primary">Registered</span>
+                                            {% elif appointment.status == 'attended' %}
+                                                <span class="badge bg-success">Attended</span>
+                                            {% elif appointment.status == 'donated' %}
+                                                <span class="badge bg-success">Donated</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">{{ appointment.status }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ appointment.registered_at.strftime('%Y-%m-%d') }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+

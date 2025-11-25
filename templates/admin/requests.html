@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Requests - Admin{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12 mb-4">
+        <h2><i class="bi bi-list-check"></i> Blood Requests</h2>
+        <p class="text-muted">Manage all blood requests from hospitals and patients</p>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="col-12 mb-3">
+        <ul class="nav nav-pills">
+            <li class="nav-item">
+                <a class="nav-link {% if status_filter == 'all' %}active{% endif %}" href="{{ url_for('admin_requests', status='all') }}">
+                    All Requests
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if status_filter == 'pending' %}active{% endif %}" href="{{ url_for('admin_requests', status='pending') }}">
+                    Pending
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if status_filter == 'approved' %}active{% endif %}" href="{{ url_for('admin_requests', status='approved') }}">
+                    Approved
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if status_filter == 'rejected' %}active{% endif %}" href="{{ url_for('admin_requests', status='rejected') }}">
+                    Rejected
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <div class="col-12">
+        <div class="card shadow">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">Blood Requests ({{ requests|length }})</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>Request ID</th>
+                                <th>Patient</th>
+                                <th>Hospital</th>
+                                <th>Blood Group</th>
+                                <th>Units</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                                <th>Requested At</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for request in requests %}
+                                <tr>
+                                    <td><code>{{ request.request_id }}</code></td>
+                                    <td>
+                                        {{ request.patient_name }}
+                                        <br><small class="text-muted">{{ request.patient_age }} yrs</small>
+                                    </td>
+                                    <td>{{ request.hospital.hospital_name }}</td>
+                                    <td>
+                                        <span class="badge bg-danger">{{ request.blood_group }}</span>
+                                    </td>
+                                    <td><strong>{{ request.units_needed }}</strong></td>
+                                    <td>
+                                        <span class="badge bg-{{ 'danger' if request.priority == 'emergency' else 'info' }}">
+                                            {{ request.priority }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if request.status == 'pending' %}
+                                            <span class="badge bg-warning">Pending</span>
+                                        {% elif request.status == 'approved' %}
+                                            <span class="badge bg-success">Approved</span>
+                                        {% elif request.status == 'rejected' %}
+                                            <span class="badge bg-secondary">Rejected</span>
+                                        {% else %}
+                                            <span class="badge bg-info">{{ request.status }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ request.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                    <td>
+                                        {% if request.status == 'pending' %}
+                                            <a href="{{ url_for('process_request', request_id=request.id) }}" 
+                                               class="btn btn-sm btn-danger">
+                                                <i class="bi bi-check-circle"></i> Process
+                                            </a>
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

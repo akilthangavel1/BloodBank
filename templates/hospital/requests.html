@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}My Requests - Hospital{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12 mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2><i class="bi bi-list-ul"></i> My Blood Requests</h2>
+                <p class="text-muted">View all your submitted blood requests</p>
+            </div>
+            <a href="{{ url_for('request_blood') }}" class="btn btn-danger">
+                <i class="bi bi-plus-circle-fill"></i> New Request
+            </a>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card shadow">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">All Requests ({{ my_requests|length }})</h5>
+            </div>
+            <div class="card-body">
+                {% if my_requests %}
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Request ID</th>
+                                    <th>Patient Details</th>
+                                    <th>Blood Group</th>
+                                    <th>Units</th>
+                                    <th>Priority</th>
+                                    <th>Status</th>
+                                    <th>Requested At</th>
+                                    <th>Responded At</th>
+                                    <th>Admin Response</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for request in my_requests %}
+                                    <tr>
+                                        <td><code>{{ request.request_id }}</code></td>
+                                        <td>
+                                            <strong>{{ request.patient_name }}</strong>
+                                            <br><small class="text-muted">
+                                                Age: {{ request.patient_age }} | 
+                                                Phone: {{ request.patient_phone }}
+                                            </small>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-danger fs-6">{{ request.blood_group }}</span>
+                                        </td>
+                                        <td><strong>{{ request.units_needed }}</strong></td>
+                                        <td>
+                                            <span class="badge bg-{{ 'danger' if request.priority == 'emergency' else 'info' }}">
+                                                {{ request.priority }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            {% if request.status == 'pending' %}
+                                                <span class="badge bg-warning">Pending</span>
+                                            {% elif request.status == 'approved' %}
+                                                <span class="badge bg-success">Approved</span>
+                                            {% elif request.status == 'rejected' %}
+                                                <span class="badge bg-secondary">Rejected</span>
+                                            {% elif request.status == 'fulfilled' %}
+                                                <span class="badge bg-info">Fulfilled</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ request.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                        <td>
+                                            {% if request.responded_at %}
+                                                {{ request.responded_at.strftime('%Y-%m-%d %H:%M') }}
+                                            {% else %}
+                                                <span class="text-muted">Pending</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if request.admin_response %}
+                                                <button class="btn btn-sm btn-outline-info" 
+                                                        data-bs-toggle="modal" 
+                                                        data-bs-target="#responseModal{{ request.id }}">
+                                                    <i class="bi bi-eye"></i> View
+                                                </button>
+
+                                                <!-- Modal -->
+                                                <div class="modal fade" id="responseModal{{ request.id }}" tabindex="-1">
+                                                    <div class="modal-dialog">
+                                                        <div class="modal-content">
+                                                            <div class="modal-header bg-danger text-white">
+                                                                <h5 class="modal-title">Admin Response</h5>
+                                                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                                            </div>
+                                                            <div class="modal-body">
+                                                                <table class="table">
+                                                                    <tr>
+                                                                        <th>Request ID:</th>
+                                                                        <td><code>{{ request.request_id }}</code></td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <th>Patient:</th>
+                                                                        <td>{{ request.patient_name }}</td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <th>Blood Group:</th>
+                                                                        <td><span class="badge bg-danger">{{ request.blood_group }}</span></td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <th>Units:</th>
+                                                                        <td>{{ request.units_needed }}</td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <th>Status:</th>
+                                                                        <td>
+                                                                            <span class="badge bg-{{ 'success' if request.status == 'approved' else 'secondary' }}">
+                                                                                {{ request.status }}
+                                                                            </span>
+                                                                        </td>
+                                                                    </tr>
+                                                                </table>
+                                                                <hr>
+                                                                <h6>Admin Response:</h6>
+                                                                <p>{{ request.admin_response }}</p>
+                                                                {% if request.responded_at %}
+                                                                    <p class="text-muted small mb-0">
+                                                                        Responded at: {{ request.responded_at.strftime('%Y-%m-%d %H:%M') }}
+                                                                    </p>
+                                                                {% endif %}
+                                                            </div>
+                                                            <div class="modal-footer">
+                                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% if request.remarks %}
+                                        <tr>
+                                            <td colspan="9" class="small text-muted">
+                                                <strong>Remarks:</strong> {{ request.remarks }}
+                                            </td>
+                                        </tr>
+                                    {% endif %}
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-center text-muted">
+                        <i class="bi bi-info-circle"></i> No blood requests yet. Click "New Request" to submit your first request.
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
